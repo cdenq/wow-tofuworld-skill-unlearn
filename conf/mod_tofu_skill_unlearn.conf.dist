@@ -1,0 +1,20 @@
+[worldserver]
+
+###################################################################################################
+# wow-tofuworld-skill-unlearn (deploy folder mod-tofu-skill-unlearn)
+#
+# Keeps the skill window's Unlearn button on professions after a relog, and lets players abandon Cooking, First Aid, and Fishing.
+# Every key is read at startup and at .reload config.
+###################################################################################################
+
+#    TofuSkillUnlearn.FixLoginSteps
+#        Description: At login, set each profession skill's rank step the way the core means to (the skill tier whose value equals the skill's cap). The core's Player::_LoadSkills sends step 0 for every profession capped above 75, and the client hides Unlearn for a skill with step 0.
+#        Default:     0 (off: stock behavior)
+
+TofuSkillUnlearn.FixLoginSteps = 0
+
+#    TofuSkillUnlearn.SecondarySkills
+#        Description: Handle the client's unlearn request for Cooking, First Aid, and Fishing (the stock handler accepts primary professions only). The skill and every spell of its skill line are removed, as for a primary profession. The client shows the button only with the Tofu client patch (SkillRaceClassInfo flag 0x20 on those skills).
+#        Default:     0 (off: stock behavior)
+
+TofuSkillUnlearn.SecondarySkills = 0
