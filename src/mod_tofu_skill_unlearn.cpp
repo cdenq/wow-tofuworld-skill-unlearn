@@ -91,6 +91,8 @@ public:
             return false;
 
         player->SetSkill(skillId, 0, 0, 0); // same removal as the stock handler: the skill and every spell of its skill line
+        if (skillId == SKILL_FISHING)
+            player->removeSpell(43308, SPEC_MASK_ALL, false); // Find Fish (Weather-Beaten Journal) goes with Fishing; nothing happens when the skill line removal already took it
         LOG_INFO("module", "mod-tofu-skill-unlearn: {} (guid {}) unlearned skill {}.", player->GetName(), player->GetGUID().GetCounter(), skillId);
         return false;
     }
