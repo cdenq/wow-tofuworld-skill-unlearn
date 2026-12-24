@@ -3,7 +3,7 @@
 ###################################################################################################
 # wow-tofuworld-skill-unlearn (deploy folder mod-tofu-skill-unlearn)
 #
-# Keeps the skill window's Unlearn button on professions after a relog, and lets players abandon Cooking, First Aid, and Fishing.
+# Keeps the skill window's Unlearn button on professions after a relog, lets players abandon Cooking, First Aid, and Fishing, and makes Lockpicking a skill that is trained.
 # Every key is read at startup and at .reload config.
 ###################################################################################################
 
@@ -18,3 +18,9 @@ TofuSkillUnlearn.FixLoginSteps = 0
 #        Default:     0 (off: stock behavior)
 
 TofuSkillUnlearn.SecondarySkills = 0
+
+#    TofuSkillUnlearn.TrainLockpicking
+#        Description: Lockpicking starts at 1 and rises by picking locks, although AlwaysMaxWeaponSkill = 1 in worldserver.conf maxes it when Pick Lock is learned, at each level-up, and at every login. Weapon skills and Defense stay maxed. Characters who already have the skill keep their value. Random and addclass bots are not changed. The GM command .maxskill still maxes it.
+#        Default:     0 (off: stock behavior)
+
+TofuSkillUnlearn.TrainLockpicking = 0
