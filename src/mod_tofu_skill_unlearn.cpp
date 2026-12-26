@@ -1,4 +1,4 @@
-// wow-tofuworld-skill-unlearn: keeps the skill window's Unlearn button on professions after a relog, lets players abandon Cooking, First Aid, and Fishing, and makes Lockpicking a skill that is trained.
+// wow-tofuworld-skill-unlearn: keeps the skill window's Unlearn button on professions after a relog, lets players abandon Cooking, First Aid, and Fishing, and makes Lockpicking a skill that is trained. It also tells mod-forever-journal when a player gives up a profession at 450 or more, for the achievement Forget Everything I Know.
 //
 // The 3.3.5a client shows Unlearn for a skill only when its SkillRaceClassInfo row has flag 0x20 and the server sent a non-zero rank step for it (Wow.exe GetSkillLineInfo).
 // The core's Player::_LoadSkills computes that step with SkillTiers Value[skillStep] instead of Value[i], so after every login a profession whose cap is above 75 gets step 0 and loses its Unlearn button.
@@ -20,6 +20,12 @@
 
 #include <algorithm>
 
+// Mod-forever-journal's achievement for giving up a profession at 450; without that module, or with an older one, nothing is reported.
+#if __has_include("JournalTofuGoalsProfessions.h")
+#include "JournalTofuGoalsProfessions.h"
+#define TOFU_HAS_JOURNAL_PROFESSIONS
+#endif
+
 namespace
 {
     bool sFixLoginSteps = false;
@@ -33,6 +39,16 @@ namespace
         uint16 value = 0;
     };
     thread_local PendingLockpicking tPending;
+
+#ifdef TOFU_HAS_JOURNAL_PROFESSIONS
+    // The profession at 450 or more that a player's CMSG_UNLEARN_SKILL is about to remove. Player::SetSkill runs in the same packet's handling, on the same thread. A GM's or a bot's removal sends no packet, so it is not reported.
+    struct PendingUnlearn
+    {
+        ObjectGuid guid;
+        uint32 skillId = 0;
+    };
+    thread_local PendingUnlearn tUnlearn;
+#endif
 
     // Characters on the random-bot and addclass accounts are left alone: playerbots sets their Lockpicking itself.
     bool TrainsLockpicking(Player const* player)
@@ -92,6 +108,14 @@ public:
     // Runs at the end of Player::SetSkill. Undoes the core's maxing when Pick Lock is learned (no skill before: value 0) and while the character loads (not in the world yet). In the world, a character who has the skill can still be raised, for example by .setskill.
     void OnPlayerSetSkill(Player* player, uint32 skillId, uint32 value, uint32 max, uint32 step, uint32 newValue) override
     {
+#ifdef TOFU_HAS_JOURNAL_PROFESSIONS
+        if (tUnlearn.skillId == skillId && tUnlearn.guid == player->GetGUID() && !newValue)
+        {
+            tUnlearn = PendingUnlearn();
+            Journal::ProfessionGoals::OnProfessionUnlearned(player, skillId);
+        }
+#endif
+
         if (skillId != SKILL_LOCKPICKING || !TrainsLockpicking(player) || (value && player->IsInWorld()))
             return;
 
@@ -133,14 +157,23 @@ public:
     // Runs in WorldSession::Update right before the opcode handler, with the player in the world (STATUS_LOGGEDIN).
     bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
-        if (!sSecondarySkills || packet.GetOpcode() != CMSG_UNLEARN_SKILL || packet.size() < sizeof(uint32))
+        if (packet.GetOpcode() != CMSG_UNLEARN_SKILL || packet.size() < sizeof(uint32))
             return true;
 
         uint32 const skillId = packet.read<uint32>(0);
-        if (!IsSecondarySkill(skillId))
+        Player* player = session ? session->GetPlayer() : nullptr;
+#ifdef TOFU_HAS_JOURNAL_PROFESSIONS
+        tUnlearn = PendingUnlearn();
+        if (player && player->IsInWorld() && IsProfessionSkill(skillId) && player->GetPureSkillValue(skillId) >= Journal::ProfessionGoals::UNLEARN_AT)
+        {
+            tUnlearn.guid = player->GetGUID();
+            tUnlearn.skillId = skillId;
+        }
+#endif
+
+        if (!sSecondarySkills || !IsSecondarySkill(skillId))
             return true; // primary professions: the stock handler
 
-        Player* player = session ? session->GetPlayer() : nullptr;
         if (!player || !player->IsInWorld() || !player->HasSkill(skillId))
             return false;
 

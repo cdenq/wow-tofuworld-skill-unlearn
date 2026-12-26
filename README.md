@@ -11,6 +11,7 @@ The 3.3.5a client shows Unlearn for a skill only when its SkillRaceClassInfo row
 - `TofuSkillUnlearn.FixLoginSteps`: at login (`PlayerScript` `OnPlayerLogin`), each profession skill (primary, Cooking, First Aid, Fishing) gets the step of the skill tier whose value equals its cap, the step a trainer or tome gives it in the session it is learned.
 - `TofuSkillUnlearn.SecondarySkills`: the client's unlearn request for Cooking (185), First Aid (129), and Fishing (356) runs `Player::SetSkill(skill, 0, 0, 0)`, the stock handler's removal: the skill and every spell of its skill line, recipes included. Primary professions are left to the stock handler.
 - `TofuSkillUnlearn.TrainLockpicking`: Lockpicking starts at 1 and keeps its trained value, although `AlwaysMaxWeaponSkill = 1` in worldserver.conf makes the core max it when Pick Lock is learned, at each level-up, and at every login. Weapon skills and Defense stay maxed. Random and addclass bots are not changed. This part needs mod-playerbots in the build.
+- When mod-forever-journal is in the build (`JournalTofuGoalsProfessions.h`), a player's own unlearning of a profession at 450 or more is reported to it for the achievement Forget Everything I Know.
 - The client also needs flag 0x20 on the secondary skills' SkillRaceClassInfo rows; the Tofu client patch carries it.
 
 ## Install
