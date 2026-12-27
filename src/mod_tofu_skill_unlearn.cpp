@@ -1,9 +1,9 @@
-// wow-tofuworld-skill-unlearn: keeps the skill window's Unlearn button on professions after a relog, lets players abandon Cooking, First Aid, and Fishing, and makes Lockpicking a skill that is trained. It also tells mod-forever-journal when a player gives up a profession at 450 or more, for the achievement Forget Everything I Know.
+// mod-tofu-skill-unlearn: keeps the skill window's Unlearn button on professions after a relog, lets players abandon Cooking, First Aid, and Fishing, and makes Lockpicking a skill that is trained. It also tells mod-forever-journal when a player gives up a profession at 450 or more, for the achievement Forget Everything I Know.
 //
 // The 3.3.5a client shows Unlearn for a skill only when its SkillRaceClassInfo row has flag 0x20 and the server sent a non-zero rank step for it (Wow.exe GetSkillLineInfo).
 // The core's Player::_LoadSkills computes that step with SkillTiers Value[skillStep] instead of Value[i], so after every login a profession whose cap is above 75 gets step 0 and loses its Unlearn button.
 // FixLoginSteps recomputes the step of each profession skill at login the way the core meant to. SecondarySkills handles CMSG_UNLEARN_SKILL for Cooking, First Aid, and Fishing, which the stock handler ignores (primary professions only).
-// The client also needs flag 0x20 on the secondary skills' SkillRaceClassInfo rows (Tofu client patch-z, internal repo client-patches step 1j).
+// The client also needs flag 0x20 on the secondary skills' SkillRaceClassInfo rows, which needs a client patch.
 // TrainLockpicking undoes what AlwaysMaxWeaponSkill = 1 does to Lockpicking: the core maxes every skill that is not a profession or riding when it is learned and at each level-up, and Lockpicking also at every login, because loading Pick Lock runs LearnDefaultSkill again.
 
 #include "Config.h"
